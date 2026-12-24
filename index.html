@@ -52,6 +52,20 @@
   #side h1{margin:0;font-size:16px;letter-spacing:.3px}
   #side header p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
 
+  .tabs{display:flex;gap:6px;padding:10px 14px 2px;border-bottom:1px solid var(--line)}
+  .tab{
+    flex:1; padding:9px 8px; border-radius:10px; cursor:pointer;
+    background:rgba(255,255,255,.04); border:1px solid var(--line);
+    color:var(--muted); font-size:12px; font-weight:700; font-family:inherit;
+    transition:.16s;
+  }
+  .tab:hover{color:var(--text); border-color:rgba(34,211,238,.4)}
+  .tab.active{
+    color:#04121b; border-color:transparent;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:var(--glow);
+  }
+
   .searchwrap{padding:14px 16px 6px}
   .searchwrap input{
     width:100%; padding:11px 14px 11px 38px; border-radius:12px;
@@ -145,6 +159,22 @@
     box-shadow:0 0 0 6px rgba(34,211,238,.11), 0 0 24px rgba(34,211,238,.5);
     font-family:'Inter', sans-serif;
   }
+  .cl.zcl{
+    background:radial-gradient(circle at 30% 26%, #fde68a, #f59e0b);
+    box-shadow:0 0 0 6px rgba(245,158,11,.14), 0 0 24px rgba(245,158,11,.55);
+  }
+  .zone-pin{background:none!important;border:none!important}
+  .zone-pin span{
+    display:grid;place-items:center; width:20px; height:20px;
+    font-size:10px; font-weight:900; color:#1b1202; font-family:'Inter',sans-serif;
+    background:linear-gradient(135deg,#fde68a,#f59e0b);
+    border:1.5px solid rgba(255,255,255,.7); border-radius:6px;
+    transform:rotate(45deg);
+    box-shadow:0 0 0 3px rgba(245,158,11,.22), 0 0 16px rgba(245,158,11,.8);
+    transition:transform .15s;
+  }
+  .zone-pin span b{display:block;transform:rotate(-45deg)}
+  .zone-pin:hover span{transform:rotate(45deg) scale(1.2)}
 
   .leaflet-popup-content-wrapper{
     background:linear-gradient(180deg,#111c31,#0b1322);
@@ -171,6 +201,13 @@
   .pop .row a{color:var(--accent); text-decoration:none; font-weight:600}
   .pop .row a:hover{text-decoration:underline}
   .pop .coords{font-variant-numeric:tabular-nums; letter-spacing:.2px}
+  .pop .zcard{
+    padding:8px 10px; margin-bottom:7px; border-radius:10px;
+    background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.09);
+  }
+  .pop .zcard .zname{font-size:13px; font-weight:700; color:var(--text)}
+  .pop .zcard .zrole{font-size:10.5px; color:#fbbf24; margin:1px 0 5px}
+  .pop .zcard .row{margin-bottom:0}
   .pop .actions{display:flex; gap:8px; margin-top:12px}
   .pop .btn{
     flex:1; text-align:center; text-decoration:none; cursor:pointer;
@@ -223,6 +260,11 @@
       </div>
     </header>
 
+    <nav class="tabs">
+      <button class="tab active" id="tabHub" type="button">Hub Details</button>
+      <button class="tab" id="tabZone" type="button">Zonal Details</button>
+    </nav>
+
     <div class="searchwrap">
       <div class="searchbox">
         <input id="q" type="text" placeholder="Search hub name / ID / phone…" autocomplete="off" />
@@ -230,12 +272,12 @@
     </div>
 
     <div class="stats">
-      <div><b id="cTotal">0</b><span>Total Hubs</span></div>
+      <div><b id="cTotal">0</b><span id="lblTotal">Total Hubs</span></div>
       <div><b id="cShown">0</b><span>Showing</span></div>
     </div>
 
     <div id="list"></div>
-    <footer>Marker বা লিস্টে ক্লিক করলে ডিটেইলস দেখাবে</footer>
+    <footer id="sideFooter">Marker বা লিস্টে ক্লিক করলে ডিটেইলস দেখাবে</footer>
   </aside>
 
   <main style="position:relative;flex:1">
@@ -1056,6 +1098,164 @@ const HUBS = [
 ];
 
 /* =====================================================================
+   ZONAL MANAGERS   [ location, name, mobile, designation ]
+   ===================================================================== */
+const ZONES = [
+  ["Dhanmondi", "Shakil", "1763241741", "Zonal Manager"],
+  ["Mohammadpur", "Shakil", "1763241741", "Zonal Manager"],
+  ["Adabor Hub", "Shakil", "1763241741", "Zonal Manager"],
+  ["Dhaka Uddayan (New)", "Shakil", "1763241741", "Zonal Manager"],
+  ["New Market", "Rupom", "1993391997", "Zonal Manager(Trail)"],
+  ["Kalabagan", "Rupom", "1993391997", "Zonal Manager(Trail)"],
+  ["Mirpur", "Khaled", "1721778255", "Zonal Manager"],
+  ["Agargaon", "Khaled", "1721778255", "Zonal Manager"],
+  ["Kollyanpur", "Khaled", "1721778255", "Zonal Manager"],
+  ["Kafrul", "Khaled", "1721778255", "Zonal Manager"],
+  ["Pallabi", "Khaled", "1721778255", "Zonal Manager"],
+  ["Uttarkhan", "Momin", "1767776467", "Zonal Manager"],
+  ["Uttara", "Momin", "1767776467", "Zonal Manager"],
+  ["Turag", "Momin", "1767776467", "Zonal Manager"],
+  ["Nikunja", "Saiful Islam Shafi", "1909072348", "Zonal Manager(Trail)"],
+  ["Purbachal", "Saiful Islam Shafi", "1909072348", "Zonal Manager(Trail)"],
+  ["Banani", "Saiful Islam Shafi", "1909072348", "Zonal Manager(Trail)"],
+  ["Bashundhara", "Saiful Islam Shafi", "1909072348", "Zonal Manager(Trail)"],
+  ["Tejgaon", "Shohidul Islam Shakil(Hold)", "1763241741", "Zonal Manager"],
+  ["Badda", "Mostofa", "1790462684", "Zonal Manager(Trail)"],
+  ["Gulshan", "Mostofa", "1790462684", "Zonal Manager(Trail)"],
+  ["Khilgaon", "Rubel", "1750832239", "Zonal Manager"],
+  ["Bashabo", "Rubel", "1750832239", "Zonal Manager"],
+  ["Mogbazar", "Rubel", "1750832239", "Zonal Manager"],
+  ["Motijheel", "Rubel", "1750832239", "Zonal Manager"],
+  ["Rampura", "Rubel", "1750832239", "Zonal Manager"],
+  ["Old Dhaka", "Muhammad Hasan", "1311925075", "Zonal Manager"],
+  ["Sutrapur", "Muhammad Hasan", "1311925075", "Zonal Manager"],
+  ["K.Char", "Abdur Rahim", "1767300719", "Zonal Manager"],
+  ["Gulishtan", "Bondhon", "1739663992", "Zonal Manager"],
+  ["Jatrabari", "Bondhon", "1739663992", "Zonal Manager"],
+  ["Kadamtoli", "Bondhon", "1739663992", "Zonal Manager"],
+  ["Kanchpur", "Bondhon", "1739663992", "Zonal Manager"],
+  ["Keranignj", "Badiuzzaman", "1717444581", "Zonal Manager"],
+  ["Dohar", "Badiuzzaman", "1717444581", "Zonal Manager"],
+  ["Atibajar", "Badiuzzaman", "1717444581", "Zonal Manager"],
+  ["Hasnabad", "Badiuzzaman", "1717444581", "Zonal Manager"],
+  ["Gazipur", "Kamal Pasha", "1761075091", "Zonal Manager"],
+  ["Rajendropur", "Kamal Pasha", "1761075091", "Zonal Manager"],
+  ["Tongi", "Kamal Pasha", "1761075091", "Zonal Manager"],
+  ["Chandra", "Kamal Pasha", "1761075091", "Zonal Manager"],
+  ["Savar", "Tanvir", "1951920664", "Zonal Manager"],
+  ["Ashulia(Baipail)", "Tanvir", "1951920664", "Zonal Manager"],
+  ["Zirabo", "Tanvir", "1951920664", "Zonal Manager"],
+  ["Dhamrai", "Tanvir", "1951920664", "Zonal Manager"],
+  ["Hemayetpur", "Tanvir", "1951920664", "Zonal Manager"],
+  ["Narayanganj", "Arman Insun", "1884356734", "Zonal Manager"],
+  ["Bandar", "Arman Insun", "1884356734", "Zonal Manager"],
+  ["Fatullah", "Arman Insun", "1884356734", "Zonal Manager"],
+  ["Baburail", "Arman Insun", "1884356734", "Zonal Manager"],
+  ["Bantibazar", "Shawon Bin Muslem", "1626292155", "Zonal Manager"],
+  ["Demra", "Shawon Bin Muslem", "1626292155", "Zonal Manager"],
+  ["Rupganj", "Shawon Bin Muslem", "1626292155", "Zonal Manager"],
+  ["Araihazar", "Shawon Bin Muslem", "1626292155", "Zonal Manager"],
+  ["Sonargaon", "Shawon Bin Muslem", "1626292155", "Zonal Manager"],
+  ["Rangpur Division", "Al Amin", "1709619044", "Divisonal manager"],
+  ["CTG Outside", "Md Zihad Hasan", "1817206192", "Divisonal manager"],
+  ["Sylhet Division", "Md Obydul Islam", "01823-412554", "Divisonal Manager"],
+  ["Khulna Divison", "Asaduzzaman", "1966768088", "Divisonal Manager"],
+  ["Padma Division", "SH Sujon", "1785532673", "Divisonal Manager"],
+  ["Patuakhali", "Md Rubel ahamed", "01754-134867", "Zonal Manager"],
+  ["Pirojpur", "Sha-Alam Raj", "1733351269", "Zonal Manager"],
+  ["Barishal", "Rubel Mia joy", "01307-317901", "Zonal Manager"],
+  ["Barishal", "Ononta Rahman Roni", "01752-662426", "Zonal Manager"],
+  ["Barguna", "Beday Shakhor Roy", "1786999258", "Zonal Manager"],
+  ["Bhola", "Md Abu Sayed", "1701995550", "Zonal Manager"],
+  ["Jhalokati", "Rokonuzzaman Parag", "1780825055", "Zonal Manager"],
+  ["Bhola", "Zadu Roy", "1310190240", "Zonal Manager"],
+  ["dhanmondi", "Md.Rashedul Islam Dibosh", "1518990037", "Manager"],
+  ["Gopalganj", "Sagor Mukherjee", "1764882953", "Zonal Manager"],
+  ["Faridpur", "Shohan", "1792887371", "Zonal Manager"],
+  ["Faridpur", "Md jahid", "01744-497697", "Zonal Manager"],
+  ["Rajbari", "Md. Shakil Ahmed", "1767190443", "Zonal Manager"],
+  ["Shariatpur", "Emdad Hossain Parvez", "1313985459", "Zonal Manager"],
+  ["Madaripur", "Shafin", "1780662251", "Zonal Manager"],
+  ["B Baria", "Md Shameem Ahmed", "1738695601", "Zonal Manager"],
+  ["Kishoreganj Zone 2", "Shuvo", "01831-724609", "Zonal Manager"],
+  ["Bogura", "Shovon", "1719454685", "Zonal Manager"],
+  ["Bogura", "Abdul Ahad Siam", "01751-325785", "Zonal Manager"],
+  ["B Baria", "Rayis Raj", "1608319636", "Zonal Manager"],
+  ["Chapai", "Akash", "1734987808", "Zonal Manager"],
+  ["Cox's bazar 1", "Morsalin osd", "1762177281", "Zonal Manager"],
+  ["Cox's bazar 2", "Shafiq", "1804621027", "Zonal Manager"],
+  ["CTG Outside- 4", "Hasan", "1743552556 (Skitto)", "Zonal Manager"],
+  ["CTG zone 2", "Akheruzzaman", "1822966269", "Zonal Manager"],
+  ["CTG Outside -3", "Redwan", "1742003703", "Zonal Manager"],
+  ["Cox's Bazar zone 4", "MD.Shepon Hossen", "1870713353", "Zonal Manager"],
+  ["CTG Outside -1", "Md. Abul Bashar Noyon", "1798644331", "Zonal Manager"],
+  ["Cumilla", "Md.Abrar Shahriar Arif", "1705832291", "Zonal Manager"],
+  ["Cumilla", "Rokon", "1796985864", "Zonal Manager"],
+  ["Cumilla", "Sobuj Islam", "1705990935", "Zonal Manager"],
+  ["Dinajpur", "Md.Lemon Mia", "1784392369", "Zonal Manager"],
+  ["Dinajpur", "Aftab Uddin", "1739938840", "Zonal Manager"],
+  ["Feni", "Rahat", "1306169943", "Zonal Manager"],
+  ["Gaibandha", "Md Afazzol Hossen", "1768884158", "Zonal Manager"],
+  ["Gazipur ( Outside)", "SM Somrat", "01303-941999(Skitto)", "Zonal Manager"],
+  ["Habiganj", "Md Nayem Islam", "0186-7780156", "Zonal Manager"],
+  ["Habiganj", "Md Mahmudul islam", "0161-5518020", "Zonal Manager"],
+  ["Hill Zone", "Bablu Barua", "1856388388", "Zonal Manager"],
+  ["Jamalpur", "Md. Majidul Islam Sagar", "1710513333", "Zonal Manager"],
+  ["Jamalpur", "Imran", "1402000707", "Zonal Manager"],
+  ["Satkhira", "Monowarul", "1334919565", "Zonal Manager"],
+  ["Jhenaidah", "Md kamal Hoshin", "01713-611135", "Zonal Manager"],
+  ["Khulna (Out Side)", "Arif Hossain Rohan", "01619-855183", "Zonal Manager"],
+  ["Khulna", "Md Mobarok Sha", "01964-121123", "Zonal Manager"],
+  ["Bagerhat", "Md Mizu Ahmmed", "1796856800", "Zonal Manager"],
+  ["Khulna Inside", "Mahmud Hasan", "1761843056", "Zonal Manager"],
+  ["Kushtia", "Khatibur", "01922-225057", "Zonal Manager"],
+  ["Magura+Narail", "T Z Toha", "1719860307", "Zonal Manager"],
+  ["Jashore", "Arif", "1740176379", "Zonal Manager"],
+  ["Chuadanga", "Shakil Ahmed", "01723-022492", "Zonal Manager"],
+  ["Laxmipur", "Jahangir", "1792960585", "Zonal Manager"],
+  ["Kishoreganj", "Moktaruzzaman Milton", "0 1740-716849", "Zonal Manager"],
+  ["Manikganj", "Md.Farhad Hosen", "1774514682", "Zonal Manager"],
+  ["Moulvibazar", "Mamunur Rashid", "01751-271986", "Zonal Manager"],
+  ["Munshiganj", "Moktadir Rahaman", "1603251533", "Zonal Manager"],
+  ["Mymensing", "Md. Jashim Miya", "01724-226808", "Zonal Manager"],
+  ["Naogaon", "Nuruzzaman", "1709106124", "Zonal Manager"],
+  ["Narsingdi", "MD. Belal", "01738-343456", "Zonal Manager"],
+  ["Natore", "Mizanur Rahman", "1771003881", "Zonal Manager"],
+  ["Netrokona", "Forhad Hosen Moon", "1755416540", "Zonal Manager"],
+  ["Netrokona", "Oli", "1792974982", "Zonal Manager"],
+  ["Nilphamari", "Md Samiul Alam", "1819884334", "Zonal Manager"],
+  ["Noakhali", "Pappu Raj Zamil", "1633598517", "Zonal Manager"],
+  ["Noakhali", "Shapon", "1737564048", "Zonal Manager"],
+  ["Pabna", "Md Ripon Mia", "1793866415", "Zonal Manager"],
+  ["Pabna", "Salman", "1723493113", "Zonal Manager"],
+  ["Rajshahi", "Sayedur Rahman", "1834617114", "Zonal Manager"],
+  ["Rajshahi", "Badiuzzaman", "1750700662", "Zonal Manager"],
+  ["Rangpur", "Arif", "1744857911", "Zonal Manager"],
+  ["Joypurhat", "Aftabuzzaman", "01746-858017", "Zonal Manager"],
+  ["Sherpur+Mymensing", "Motaharuzzaman roni", "1708909356", "Zonal Manager"],
+  ["Sirajganj", "Md.Mizanur Rahman", "1716062019", "Zonal Manager"],
+  ["Sunamganj", "Mamun", "1773706346", "Zonal Manager"],
+  ["Sunamganj", "Md Majbahul Islam", "1765657789", "Zonal Manager"],
+  ["Sylhet", "Md Harun Or Rashid", "01821-458363", "Zonal Manager"],
+  ["Sylhet", "Md Toufiq Ur Rahman", "1737888084", "Zonal Manager"],
+  ["Sylhet", "Md Dulal Mia", "1783055386", "Zonal Manager"],
+  ["Tangail", "Sayedul Islam Ripon", "1741991460", "Zonal Manager"],
+  ["Tangail", "Habibur Rahman", "1794827632", "Zonal Manager"],
+  ["Thakurgaon And Panchagar", "Tushar Imran", "1783270176", "Zonal Manager"],
+  ["Lalmonirhat", "Mahmudur Rahman", "1762905469", "Zonal Manager"],
+  ["Kurigram", "Moniruzzman", "1792931722", "Zonal Manager"],
+  ["Sylhet Warehouse", "Abet Rana", "1717747628", "Incharge"],
+  ["Laxmipur", "Suruzzaman", "1744811612", "Zonal Manager"],
+  ["B Baria", "Md. Sefaul", "1624549183", "Zonal Manager"],
+  ["Chandpur", "Minhazul Islam", "1986569531", "Zonal Manager"],
+  ["bhaluka Zone", "Md Rabby Hosen Tuhin", "1738173510", "Zonal Manager"],
+  ["Jamalpur Zone", "GM Mostofa", "1711417285", "Zonal Manager"],
+  ["Cumilla", "MD Nobab", "1307699488", "Zonal Manager"],
+  ["Bogura", "Shourov", "1737415296", "Zonal Manager"],
+  ["tangail 3", "Bayezid Bostami", "1868246867", "Zonal Manager"]
+];
+
+/* =====================================================================
    MAP INIT
    ===================================================================== */
 // ✅ FIX: সমস্ত হাব আলাদা রাখা হয়েছে (list-এ সব দেখাবে)
@@ -1065,6 +1265,80 @@ const hubs = HUBS.map(a => ({ id:a[0], name:a[1], lat:a[2], lng:a[3], phone:a[4]
 const hasCoords = h => typeof h.lat === 'number' && typeof h.lng === 'number' && !isNaN(h.lat) && !isNaN(h.lng);
 const locatedHubs = hubs.filter(hasCoords);
 const missingCoordsCount = hubs.length - locatedHubs.length;
+
+/* ---- resolve zonal location names to hub coordinates ---- */
+const normKey = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const hubByKey = new Map();
+locatedHubs.forEach(h => {
+  const k = normKey(h.name);
+  if(!hubByKey.has(k)) hubByKey.set(k, h);
+});
+
+// Spellings/area names that don't exactly match a HUBS entry (maps to a representative hub)
+const ZONE_LOC_ALIASES = {
+  'dhaka uddayan (new)':'Dhaka Uddan(Adabar)', 'kollyanpur':'Kollayanpur',
+  'gulishtan':'Gulistan', 'kchar':'Kamrangirchar', 'kadamtoli':'Kadamtali',
+  'keranignj':'Keraniganj', 'atibajar':'Ati Bazar (Keraniganj)',
+  'rajendropur':'Rajendrapur (Gazipur)', 'ashuliabaipail':'Baipail (Ashulia)',
+  'fatullah':'Fatulla (Narayanganj)', 'tongi':'Tongi Hub',
+  'bandar':'Bandar (Narayanganj)', 'bantibazar':'Banti Bazar ( Narayanganj)',
+  'banani':'Banani Hub', 'bashabo':'Bashabo (Khilgaon)', 'kanchpur':'Kanchpur Hub',
+  'dohar':'Dohar Nawabganj', 'hasnabad':'Hasnabad (Keraniganj)',
+  'zirabo':'Ashulia (Zirabo)', 'baburail':'Baburail Hub ( Narayanganj)',
+  'sonargaon':'Sonargaon (Narayanganj)', 'barishal':'Barishal Sadar',
+  'bbaria':'Brahmanbaria Sadar', 'kishoreganj zone 2':'Kishoreganj',
+  'chapai':'Chapai Nawabganj', 'coxsbazar 1':"Cox's Bazar",
+  'coxsbazar 2':"Cox's Bazar", 'coxsbazar zone 4':"Cox's Bazar",
+  'ctg outside':'Chittagong Warehouse', 'ctg outside 4':'Chittagong Warehouse',
+  'ctg outside 3':'Chittagong Warehouse', 'ctg outside 1':'Chittagong Warehouse',
+  'ctg zone 2':'Kotwali (CTG)', 'cumilla':'Cumilla Sadar South',
+  'gazipur outside':'Gazipur', 'khulna':'Khulna Hub',
+  'khulna out side':'Khulna Hub', 'khulna inside':'Khulna Hub',
+  'khulna divison':'Khulna Hub', 'maguranarail':'Magura',
+  'jashore':'Jashore Sadar', 'munshiganj':'Munshiganj Sadar',
+  'mymensing':'Mymensingh', 'noakhali':'Noakhali Sadar',
+  'rangpur':'Rangpur Hub', 'rangpur division':'Rangpur Hub',
+  'sylhet division':'Sylhet', 'padma division':'Faridpur',
+  'hill zone':'Khagrachari', 'sherpurmymensing':'Sherpur',
+  'thakurgaon and panchagar':'Thakurgaon',
+  'bhaluka zone':'Bhaluka (Mymensingh)', 'tangail 3':'Tangail'
+};
+
+const zoneAliasByKey = new Map(
+  Object.entries(ZONE_LOC_ALIASES).map(([k, v]) => [normKey(k), v])
+);
+
+function findHubForLocation(location){
+  const k = normKey(location);
+  const alias = zoneAliasByKey.get(k);
+  if(alias && hubByKey.has(normKey(alias))) return hubByKey.get(normKey(alias));
+  if(hubByKey.has(k)) return hubByKey.get(k);
+  const cands = locatedHubs.filter(h => {
+    const hk = normKey(h.name);
+    return hk.startsWith(k) || k.startsWith(hk);
+  });
+  return cands.length === 1 ? cands[0] : null;
+}
+
+// One zone per unique location (case/punctuation-insensitive), with all its managers in the card
+const zoneMap = new Map();
+ZONES.forEach((a, idx) => {
+  const loc = String(a[0]||'').trim();
+  const key = normKey(loc);
+  if(!zoneMap.has(key)){
+    const hub = findHubForLocation(loc);
+    zoneMap.set(key, {
+      key, order:idx, location:loc, hub,
+      lat:hub ? hub.lat : null, lng:hub ? hub.lng : null,
+      managers:[]
+    });
+  }
+  zoneMap.get(key).managers.push({
+    name:String(a[1]||'').trim(), mobile:String(a[2]||'').trim(), designation:String(a[3]||'').trim()
+  });
+});
+const zones = [...zoneMap.values()];
+const locatedZones = zones.filter(hasCoords);
 
 const map = L.map('map', {
   zoomControl:false,
@@ -1090,6 +1364,14 @@ const pinIcon = L.divIcon({
   popupAnchor:[0,-9]
 });
 
+const zoneIcon = L.divIcon({
+  className:'zone-pin',
+  html:'<span><b>Z</b></span>',
+  iconSize:[20,20],
+  iconAnchor:[10,10],
+  popupAnchor:[0,-12]
+});
+
 const clusters = L.markerClusterGroup({
   chunkedLoading: true,
   chunkInterval: 100,
@@ -1109,10 +1391,30 @@ const clusters = L.markerClusterGroup({
   }
 }).addTo(map);
 
+const zoneClusters = L.markerClusterGroup({
+  chunkedLoading: true,
+  chunkInterval: 100,
+  chunkDelay: 50,
+  maxClusterRadius: 55,
+  spiderfyOnMaxZoom: true,
+  showCoverageOnHover: false,
+  removeOutsideVisibleBounds: true,
+  iconCreateFunction: c => {
+    const n = c.getChildCount();
+    const size = n < 10 ? 36 : n < 50 ? 42 : 48;
+    return L.divIcon({
+      html:`<div class="cl zcl">${n}</div>`,
+      className:'cluster-icon',
+      iconSize:[size,size]
+    });
+  }
+});
+
 const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const telHref = s => String(s||'').replace(/[^\d+]/g,'');
 
 function popupHTML(h){
-  const tel = (h.phone||'').replace(/[^\d+]/g,'');
+  const tel = telHref(h.phone);
   return `
   <div class="pop">
     <span class="badge">HUB ID #${h.id}</span>
@@ -1127,6 +1429,29 @@ function popupHTML(h){
   </div>`;
 }
 
+function zonePopupHTML(z){
+  const cards = z.managers.map(m => {
+    const tel = telHref(m.mobile);
+    return `<div class="zcard">
+      <div class="zname">${esc(m.name)}</div>
+      <div class="zrole">${esc(m.designation)}</div>
+      <div class="row"><i>📞</i><span>${tel ? `<a href="tel:${tel}">${esc(m.mobile)}</a>` : '—'}</span></div>
+    </div>`;
+  }).join('');
+  return `
+  <div class="pop">
+    <span class="badge">ZONE · ${esc(z.location)}</span>
+    <h3>${esc(z.location)}</h3>
+    ${cards}
+    <div class="row"><i>📍</i><span class="coords">${z.lat.toFixed(4)}, ${z.lng.toFixed(4)} · ${esc(z.hub.name)}</span></div>
+    <div class="actions">
+      <a class="btn" target="_blank" rel="noopener"
+         href="https://www.google.com/maps?q=${z.lat},${z.lng}">Google Maps ↗</a>
+      <button class="btn ghost" onclick="copyCoords(${z.lat},${z.lng},this)">Copy Coords</button>
+    </div>
+  </div>`;
+}
+
 window.copyCoords = function(lat,lng,btn){
   const t = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
   navigator.clipboard?.writeText(t).then(()=>{
@@ -1136,8 +1461,9 @@ window.copyCoords = function(lat,lng,btn){
   });
 };
 
-/* ---- create markers (শুধু locatedHubs) ---- */
+/* ---- create markers (শুধু locatedHubs / locatedZones) ---- */
 const markerById = new Map();
+const zoneMarkerByKey = new Map();
 const activeId = { v:null };
 
 locatedHubs.forEach(h => {
@@ -1148,45 +1474,73 @@ locatedHubs.forEach(h => {
   clusters.addLayer(m);
 });
 
+locatedZones.forEach(z => {
+  const m = L.marker([z.lat, z.lng], { icon:zoneIcon, title:`ZONE · ${z.location}`, riseOnHover:true });
+  m.bindPopup(() => zonePopupHTML(z), { maxWidth:320, minWidth:250, autoPanPadding:[30,30] });
+  m.on('click', () => setActive(z.key, false));
+  zoneMarkerByKey.set(z.key, m);
+  zoneClusters.addLayer(m);
+});
+
 /* =====================================================================
-   SIDEBAR LIST + SEARCH
+   SIDEBAR TABS + LIST + SEARCH
    ===================================================================== */
-const listEl   = document.getElementById('list');
-const qEl      = document.getElementById('q');
-const cTotalEl = document.getElementById('cTotal');
-const cShownEl = document.getElementById('cShown');
+const listEl      = document.getElementById('list');
+const qEl         = document.getElementById('q');
+const cTotalEl    = document.getElementById('cTotal');
+const cShownEl    = document.getElementById('cShown');
+const lblTotalEl  = document.getElementById('lblTotal');
+const sideFooter  = document.getElementById('sideFooter');
+const tabHubBtn   = document.getElementById('tabHub');
+const tabZoneBtn  = document.getElementById('tabZone');
 
-// ✅ FIX: সব হাবের সংখ্যা দেখাবে
-cTotalEl.textContent = hubs.length;
-cShownEl.textContent = hubs.length;
-
+let activeTab = 'hub';
 const LIMIT = 300;
+
+const currentItems = () => activeTab === 'hub' ? hubs : zones;
+const currentGroup = () => activeTab === 'hub' ? clusters : zoneClusters;
+const currentLocated = () => activeTab === 'hub' ? locatedHubs : locatedZones;
 
 function renderList(items){
   cShownEl.textContent = items.length;
+  const isZone = activeTab === 'zone';
   if(!items.length){
-    listEl.innerHTML = '<div class="empty">কোনো হাব পাওয়া যায়নি 🔍</div>';
+    listEl.innerHTML = `<div class="empty">কোনো ${isZone ? 'জোন' : 'হাব'} পাওয়া যায়নি 🔍</div>`;
     return;
   }
   const frag = document.createDocumentFragment();
-  items.slice(0, LIMIT).forEach(h => {
-    const loc = hasCoords(h);
+  items.slice(0, LIMIT).forEach(item => {
+    const loc = hasCoords(item);
+    const id = isZone ? item.key : item.id;
     const d = document.createElement('div');
-    d.className = 'item' + (h.id === activeId.v ? ' active' : '') + (loc ? '' : ' no-loc');
-    d.dataset.id = h.id;
-    const infoLine = loc
-      ? `#${h.id} · ${h.lat.toFixed(3)}, ${h.lng.toFixed(3)}`
-      : `#${h.id} · 📍 Location not available`;
+    d.className = 'item' + (String(id) === String(activeId.v) ? ' active' : '') + (loc ? '' : ' no-loc');
+    d.dataset.id = id;
+    const infoLine = isZone
+      ? (loc
+          ? `#Z${item.order + 1} · ${item.managers.map(m => m.name).join(', ')}`
+          : `#Z${item.order + 1} · 📍 Location not available`)
+      : (loc
+          ? `#${item.id} · ${item.lat.toFixed(3)}, ${item.lng.toFixed(3)}`
+          : `#${item.id} · 📍 Location not available`);
     d.innerHTML = `<div class="dot"></div>
       <div>
-        <div class="t">${esc(h.name)}</div>
-        <div class="i">${infoLine}</div>
+        <div class="t">${esc(isZone ? item.location : item.name)}</div>
+        <div class="i">${esc(infoLine)}</div>
       </div>`;
     d.addEventListener('click', () => {
-      if (loc) focusHub(h.id, true);
-      else {
-        setActive(h.id, true);
-        alert(`"${h.name}" (#${h.id}) এর কোনো ম্যাপ লোকেশন নেই।\nফোন: ${h.phone || '—'}`);
+      if(isZone){
+        if(loc) focusZone(item.key);
+        else {
+          setActive(item.key, true);
+          alert(`"${item.location}" এর কোনো ম্যাপ লোকেশন নেই।\n` +
+            item.managers.map(m => `${m.name} · ${m.designation} · ${m.mobile}`).join('\n'));
+        }
+      } else {
+        if(loc) focusHub(item.id, true);
+        else {
+          setActive(item.id, true);
+          alert(`"${item.name}" (#${item.id}) এর কোনো ম্যাপ লোকেশন নেই।\nফোন: ${item.phone || '—'}`);
+        }
       }
     });
     frag.appendChild(d);
@@ -1197,7 +1551,7 @@ function renderList(items){
   if(items.length > LIMIT){
     const more = document.createElement('div');
     more.className = 'empty';
-    more.textContent = `আরও ${items.length - LIMIT} টি হাব আছে — সার্চ করে দেখুন`;
+    more.textContent = `আরও ${items.length - LIMIT} টি ${isZone ? 'জোন' : 'হাব'} আছে — সার্চ করে দেখুন`;
     listEl.appendChild(more);
   }
 }
@@ -1207,22 +1561,29 @@ qEl.addEventListener('input', () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => {
     const q = qEl.value.trim().toLowerCase();
-    const filtered = !q ? hubs : hubs.filter(h =>
-      h.name.toLowerCase().includes(q) ||
-      String(h.id).includes(q) ||
-      (h.phone||'').replace(/\s/g,'').includes(q.replace(/\s/g,''))
-    );
+    const qs = q.replace(/\s/g,'');
+    const filtered = !q ? currentItems() : (activeTab === 'hub'
+      ? hubs.filter(h =>
+          h.name.toLowerCase().includes(q) ||
+          String(h.id).includes(q) ||
+          (h.phone||'').replace(/\s/g,'').includes(qs))
+      : zones.filter(z =>
+          z.location.toLowerCase().includes(q) ||
+          z.managers.some(m =>
+            m.name.toLowerCase().includes(q) ||
+            m.designation.toLowerCase().includes(q) ||
+            m.mobile.replace(/\s/g,'').includes(qs))));
     renderList(filtered);
   }, 140);
 });
 
 /* =====================================================================
-   FOCUS / ACTIVE STATE
+   FOCUS / ACTIVE STATE + TAB SWITCH
    ===================================================================== */
 function setActive(id, scroll){
   activeId.v = id;
   document.querySelectorAll('.item').forEach(el => {
-    el.classList.toggle('active', Number(el.dataset.id) === id);
+    el.classList.toggle('active', String(el.dataset.id) === String(id));
   });
   if(scroll){
     const el = document.querySelector(`.item[data-id="${id}"]`);
@@ -1252,12 +1613,71 @@ function focusHub(id, fromList){
   if(window.innerWidth <= 860) document.getElementById('side').classList.remove('open');
 }
 
+function focusZone(key){
+  const z = zones.find(x => x.key === key);
+  if(!z) return;
+  if(!hasCoords(z)){
+    setActive(key, true);
+    alert(`"${z.location}" এর কোনো ম্যাপ লোকেশন নেই।`);
+    return;
+  }
+  const m = zoneMarkerByKey.get(key);
+  if(!m) return;
+
+  setActive(key, true);
+
+  zoneClusters.zoomToShowLayer(m, () => {
+    map.flyTo([z.lat, z.lng], Math.max(map.getZoom(), 14), { duration:0.8 });
+    setTimeout(() => m.openPopup(), 420);
+  });
+
+  if(window.innerWidth <= 860) document.getElementById('side').classList.remove('open');
+}
+
+function fitActive(){
+  if(currentLocated().length > 0){
+    map.fitBounds(currentGroup().getBounds(), { padding:[40,40] });
+  }
+}
+
+function setTab(tab){
+  if(activeTab === tab) return;
+  activeTab = tab;
+  map.closePopup();
+  activeId.v = null;
+  const isZone = tab === 'zone';
+  if(isZone){
+    map.removeLayer(clusters);
+    map.addLayer(zoneClusters);
+    tabHubBtn.classList.remove('active');
+    tabZoneBtn.classList.add('active');
+    lblTotalEl.textContent = 'Total Zones';
+    qEl.placeholder = 'Search zone / manager / mobile…';
+    sideFooter.textContent = 'জোন বা লিস্টে ক্লিক করলে জোনাল ম্যানেজারের ডিটেইলস দেখাবে';
+  } else {
+    map.removeLayer(zoneClusters);
+    map.addLayer(clusters);
+    tabHubBtn.classList.add('active');
+    tabZoneBtn.classList.remove('active');
+    lblTotalEl.textContent = 'Total Hubs';
+    qEl.placeholder = 'Search hub name / ID / phone…';
+    sideFooter.textContent = 'Marker বা লিস্টে ক্লিক করলে ডিটেইলস দেখাবে';
+  }
+  qEl.value = '';
+  cTotalEl.textContent = currentItems().length;
+  renderList(currentItems());
+  fitActive();
+}
+
+tabHubBtn.addEventListener('click', () => setTab('hub'));
+tabZoneBtn.addEventListener('click', () => setTab('zone'));
+
 /* =====================================================================
    MAP BUTTONS
    ===================================================================== */
 document.getElementById('btnFit').addEventListener('click', () => {
-  if(locatedHubs.length === 0) return;
-  map.fitBounds(clusters.getBounds(), { padding:[40,40], duration:0.5 });
+  if(currentLocated().length === 0) return;
+  map.fitBounds(currentGroup().getBounds(), { padding:[40,40], duration:0.5 });
 });
 document.getElementById('btnZoomIn').addEventListener('click', () => map.zoomIn());
 document.getElementById('btnZoomOut').addEventListener('click', () => map.zoomOut());
@@ -1276,13 +1696,10 @@ document.getElementById('menuBtn').addEventListener('click', () => {
 /* =====================================================================
    BOOT
    ===================================================================== */
+cTotalEl.textContent = hubs.length;
 renderList(hubs);
 
-setTimeout(() => {
-  if(locatedHubs.length > 0){
-    map.fitBounds(clusters.getBounds(), { padding:[40,40] });
-  }
-}, 100);
+setTimeout(fitActive, 100);
 </script>
 </body>
 </html>
